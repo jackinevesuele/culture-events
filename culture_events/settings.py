@@ -1,4 +1,7 @@
+import mimetypes
 import os
+import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -71,3 +74,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+TESTING = "test" in sys.argv or "PYTEST_VERSION" in os.environ or "pytest" in sys.modules
+DEBUG_TOOLBAR_ENABLED = (
+    DEBUG and not TESTING and os.getenv("DJANGO_DEBUG_TOOLBAR", "1") == "1"
+    and find_spec("debug_toolbar") is not None
+)
+if DEBUG_TOOLBAR_ENABLED:
+    INSTALLED_APPS += ["debug_toolbar"]
+    MIDDLEWARE.insert(1, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    INTERNAL_IPS = ["127.0.0.1", "::1"]
+    DEBUG_TOOLBAR_CONFIG = {"SHOW_COLLAPSED": True}
+    mimetypes.add_type("application/javascript", ".js", True)
