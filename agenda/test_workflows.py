@@ -94,7 +94,7 @@ class Workflows(TestCase):
         password = "FirstVisit!2468"
         self.assertRedirects(self.client.post(signup, {
             "username": "newvisitor", "password1": password, "password2": password,
-        }), profile)
+        }), reverse("agenda:signup_done"))
         self.assertContains(self.client.get(url), "Заполнить профиль")
         response = self.client.post(profile, {"name": "Анна", "age": 121, "budget": -1})
         self.assertEqual(set(response.context["form"].errors), {"age", "budget"})

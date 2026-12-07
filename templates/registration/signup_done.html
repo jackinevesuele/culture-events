@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block content %}<section class="intro"><h1>Аккаунт создан</h1><p>Вы вошли как {{ request.user.display_name }}.</p><a class="button" href="{% url 'agenda:profile' %}">Заполнить профиль</a></section>{% endblock %}

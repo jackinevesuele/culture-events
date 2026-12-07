@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro"><h1>{{ record.event.name }}</h1><p>{{ record.get_status_display }} · Общих интересов: {{ record.score }}</p></section>
+<div class="panel">{{ record.note|default:"Заметки нет."|linebreaks }}</div>
+<div class="actions"><a class="button" href="{% url 'agenda:saved_edit' record.pk %}">Изменить</a><a class="button secondary" href="{% url 'agenda:saved' %}">Мои записи</a>
+<form method="post" action="{% url 'agenda:saved_cancel' record.pk %}">{% csrf_token %}<button class="button secondary">Отклонить</button></form></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="intro"><h1>{{ title }}</h1><p>Сохранённые мероприятия, статусы и личные заметки.</p></section>
+<div class="grid">
+{% for record in records %}<article class="panel"><h2>{{ record.event.name }}</h2><p>{{ record.visitor.name }} · {{ record.get_status_display }}</p>
+{% if record.visitor.account_id == request.user.pk %}<a class="text-link" href="{{ record.get_absolute_url }}">Открыть запись</a>{% else %}<p>Личная заметка доступна только владельцу.</p>{% endif %}</article>
+{% empty %}<p class="empty">Записей пока нет.</p>{% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

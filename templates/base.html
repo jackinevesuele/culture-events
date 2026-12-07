@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Культурный маршрут{% endblock %}</title>
+  <title>{% block title %}{{ title|default:"Культурный маршрут" }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'agenda/site.css' %}">
 </head>
 <body>

@@ -29,6 +29,10 @@ EVENTS = [
 class Command(BaseCommand):
     help = "Добавляет учебную афишу с датами относительно текущего дня"
 
+    def add_arguments(self, parser):
+        parser.add_argument("--refresh-dates", action="store_true",
+                            help="Обновить даты существующих учебных событий относительно сегодня")
+
     @transaction.atomic
     def handle(self, *args, **options):
         added = 0
@@ -43,4 +47,7 @@ class Command(BaseCommand):
                 )
                 event.interests.set(interests)
                 added += 1
+            elif options["refresh_dates"]:
+                event.date = today+timedelta(days=offset)
+                event.save(update_fields=["date"])
         self.stdout.write(self.style.SUCCESS(f"Добавлено событий: {added}"))

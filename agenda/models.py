@@ -90,6 +90,20 @@ class Event(models.Model):
         return reverse("agenda:event", args=[self.pk])
 
 
+class RecommendationQuerySet(models.QuerySet):
+    def for_user(self, user):
+        return self.filter(visitor__account=user) if user.is_authenticated else self.none()
+
+    def saved(self):
+        return self.filter(status="saved")
+
+    def dismissed(self):
+        return self.filter(status="dismissed")
+
+    def current(self):
+        return self.exclude(status="dismissed")
+
+
 class Recommendation(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "Новая"
@@ -106,11 +120,14 @@ class Recommendation(models.Model):
     )
     score = models.PositiveSmallIntegerField("общих интересов")
     status = models.CharField("статус", max_length=10, choices=Status, default=Status.NEW)
+    note = models.CharField("моя заметка", max_length=500, blank=True)
+    objects = RecommendationQuerySet.as_manager()
 
     class Meta:
         ordering = ("-score", "event__date", "event_id")
         verbose_name = "рекомендация"
         verbose_name_plural = "рекомендации"
+        permissions = [("review_recommendation", "Просматривать общий обзор рекомендаций")]
         constraints = [
             models.UniqueConstraint(fields=("visitor", "event"), name="unique_recommendation"),
             models.CheckConstraint(condition=Q(score__gt=0), name="recommendation_positive_score"),
@@ -122,3 +139,21 @@ class Recommendation(models.Model):
 
     def __str__(self):
         return f"{self.visitor} · {self.event}"
+
+    def get_absolute_url(self):
+        return reverse("agenda:saved_detail", args=[self.pk])
+
+
+class Comment(models.Model):
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.CharField("комментарий", max_length=1000)
+    created_at = models.DateTimeField("добавлен", auto_now_add=True)
+
+    class Meta:
+        ordering = ("created_at", "pk")
+        verbose_name = "комментарий"
+        verbose_name_plural = "комментарии"
+
+    def __str__(self):
+        return self.body[:60]

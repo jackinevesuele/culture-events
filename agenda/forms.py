@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.timezone import localdate
 
-from .models import Event, Interest, Visitor
+from .models import Comment, Event, Interest, Recommendation, Visitor
 
 DATE_WIDGET = forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
 EVENT_ORDER = (("date", "По дате"), ("price", "По цене"), ("name", "По названию"))
@@ -80,3 +80,17 @@ class EventForm(forms.ModelForm):
         if hasattr(image, "image") and image.image.format not in {"JPEG", "PNG", "WEBP"}:
             raise forms.ValidationError("Загрузите изображение в JPG, PNG или WebP.")
         return image
+
+
+class RecommendationForm(forms.ModelForm):
+    class Meta:
+        model = Recommendation
+        fields = ("status", "note")
+        widgets = {"note": forms.Textarea(attrs={"rows": 3})}
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("body",)
+        widgets = {"body": forms.Textarea(attrs={"rows": 3})}

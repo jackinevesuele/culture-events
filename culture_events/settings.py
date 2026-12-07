@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "users",
     "agenda",
 ]
 MIDDLEWARE = [
@@ -39,11 +40,12 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "users.context_processors.account_navigation",
     ]},
 }]
 DATABASES = {
     "default": {"ENGINE": "django.db.backends.sqlite3",
-                "NAME": BASE_DIR / "db.sqlite3"}
+                "NAME": os.getenv("DJANGO_DB_PATH", BASE_DIR / "db.sqlite3")}
 }
 STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
@@ -55,6 +57,13 @@ LANGUAGE_CODE = "ru"
 TIME_ZONE = "Europe/Moscow"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+AUTH_USER_MODEL = "users.User"
+EMAIL_BACKEND = os.getenv(
+    "DJANGO_EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend",
+)
+EMAIL_FILE_PATH = BASE_DIR / "mail_outbox"
+DEFAULT_FROM_EMAIL = "Культурный маршрут <noreply@culture.local>"
+CSRF_FAILURE_VIEW = "agenda.views.csrf_failure"
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

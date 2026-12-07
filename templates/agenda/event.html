@@ -11,4 +11,15 @@
 </section>
 {% if event.poster %}<img class="detail-poster" src="{{ event.poster.url }}" alt="Афиша мероприятия {{ event.name }}">{% endif %}
 {% if event.description %}<div class="description">{{ event.description|linebreaks }}</div>{% endif %}
+{% if request.user.is_authenticated %}<p><a class="text-link" href="{% url 'agenda:saved_create' event.pk %}">Сохранить с заметкой</a></p>{% endif %}
+<section class="panel">
+  <h2>Комментарии</h2>
+  {% for comment in comments %}
+    <article><p><strong>{{ comment.author.display_name }}</strong> · {{ comment.created_at|date:"d.m.Y H:i" }}</p><p>{{ comment.body }}</p>
+    {% if comment.author_id == request.user.pk %}<form method="post" action="{% url 'agenda:comment_delete' comment.pk %}">{% csrf_token %}<button class="button secondary">Удалить</button></form>{% endif %}</article>
+  {% empty %}<p>Комментариев пока нет.</p>{% endfor %}
+  {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'agenda:comment_create' event.pk %}">{% csrf_token %}{{ comment_form.as_p }}<button class="button">Добавить комментарий</button></form>
+  {% else %}<a href="{% url 'agenda:login' %}?next={{ request.path|urlencode }}">Войдите, чтобы оставить комментарий</a>{% endif %}
+</section>
 {% endblock %}
