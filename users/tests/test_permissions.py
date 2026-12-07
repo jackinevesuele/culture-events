@@ -19,3 +19,12 @@ def test_groups_and_custom_permission(client, user, record):
     assert client.get(url).status_code == 200
     user.user_permissions.remove(permission)
     assert client.get(url).status_code == 403
+
+
+def test_admin_link_requires_staff(client, user):
+    client.force_login(user)
+    home = reverse("agenda:home")
+    assert 'href="/admin/"' not in client.get(home).content.decode()
+    user.is_staff = True
+    user.save(update_fields=["is_staff"])
+    assert 'href="/admin/"' in client.get(home).content.decode()

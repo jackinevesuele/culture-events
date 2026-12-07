@@ -11,6 +11,7 @@
     </nav>
     <div class="account">
       {% if request.user.is_authenticated %}
+        {% if request.user.is_staff %}<a class="button secondary" href="{% url 'admin:index' %}">Админка</a>{% endif %}
         <a class="text-link" href="{% url 'agenda:account' %}">{{ request.user.display_name }}</a>
         <a class="text-link" href="{% url 'agenda:profile' %}">Профиль</a>
         <form method="post" action="{% url 'agenda:logout' %}">{% csrf_token %}<button class="button secondary" type="submit">Выйти</button></form>
